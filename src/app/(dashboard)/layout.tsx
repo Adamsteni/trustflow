@@ -1,9 +1,14 @@
 import { DashboardShell } from "@/components/layout/DashboardShell";
+import { DealsProvider } from "@/lib/deals-store";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <DealsProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </DealsProvider>
+  );
 }

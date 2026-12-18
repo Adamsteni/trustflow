@@ -38,7 +38,7 @@ export function RecentDeals({ deals }: RecentDealsProps) {
             </div>
 
             <p className="shrink-0 text-sm font-semibold text-foreground">
-              {formatCurrency(deal.amount)}
+              {formatCurrency(deal.amount, deal.currency)}
             </p>
           </div>
         ))}

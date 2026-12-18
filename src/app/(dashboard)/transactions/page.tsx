@@ -1,5 +1,5 @@
-import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
-import { recentTransactions } from "@/lib/mock-data";
+import { TransactionHistory } from "@/components/transactions/TransactionHistory";
+import { transactionHistory } from "@/lib/transaction-data";
 
 export default function TransactionsPage() {
   return (
@@ -10,11 +10,11 @@ export default function TransactionsPage() {
           Transactions
         </h1>
         <p className="mt-2 text-sm text-muted sm:text-base">
-          Review deposits, payouts, refunds, and milestone releases.
+          Review and track your escrow deposits, payouts, refunds, and milestone releases.
         </p>
       </div>
 
-      <RecentTransactions transactions={recentTransactions} />
+      <TransactionHistory transactions={transactionHistory} />
     </div>
   );
 }

@@ -1,13 +1,23 @@
+"use client";
+
 import { Clock3, Handshake, ReceiptText, Wallet } from "lucide-react";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { RecentDeals } from "@/components/dashboard/RecentDeals";
 import { QuickActions } from "@/components/dashboard/QuickActions";
-import { recentDeals, recentTransactions, stats } from "@/lib/mock-data";
+import { recentTransactions, stats } from "@/lib/mock-data";
+import { useDeals } from "@/lib/deals-store";
 
 const statIcons = [Wallet, Handshake, ReceiptText, Clock3];
 
 export default function OverviewPage() {
+  const { deals } = useDeals();
+
+  const activeDealsCount = deals.filter((d) => d.status === "active").length;
+  const displayStats = stats.map((stat) =>
+    stat.label === "Active deals" ? { ...stat, value: String(activeDealsCount) } : stat,
+  );
+
   return (
     <div className="space-y-6">
       {/* Page heading */}
@@ -29,7 +39,7 @@ export default function OverviewPage() {
 
       {/* Stat cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat, index) => {
+        {displayStats.map((stat, index) => {
           const Icon = statIcons[index] ?? Wallet;
           return (
             <StatCard
@@ -56,7 +66,7 @@ export default function OverviewPage() {
 
       {/* Recent deals */}
       <section>
-        <RecentDeals deals={recentDeals} />
+        <RecentDeals deals={deals.slice(0, 4)} />
       </section>
     </div>
   );
