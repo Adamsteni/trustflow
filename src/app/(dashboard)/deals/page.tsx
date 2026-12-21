@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -21,6 +22,7 @@ import { DealDetails } from "@/components/deals/DealDetails";
 import { EditDealModal } from "@/components/deals/EditDealModal";
 import { useDeals } from "@/lib/deals-store";
 import { formatCurrency, formatDateLong } from "@/lib/utils";
+import { getCurrentMilestoneLabel } from "@/lib/milestones";
 import type { Deal } from "@/types";
 
 type StatusFilter = "all" | Deal["status"];
@@ -28,18 +30,35 @@ type SortOrder = "newest" | "oldest" | "amount_high" | "amount_low";
 
 const statusFilters: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "active", label: "Active" },
-  { value: "pending", label: "Pending" },
+  { value: "awaiting_payment", label: "Awaiting Payment" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "awaiting_confirmation", label: "Awaiting Confirmation" },
+  { value: "ready_for_release", label: "Ready for Release" },
   { value: "completed", label: "Completed" },
   { value: "cancelled", label: "Cancelled" },
   { value: "disputed", label: "Disputed" },
 ];
 
-export default function DealsPage() {
+function DealsPageContent() {
   const { deals, updateDeal, cancelDeal } = useDeals();
-  const [query, setQuery] = useState("");
+  const searchParams = useSearchParams();
+  const personParam = searchParams.get("person");
+  const qParam = searchParams.get("q");
+  const [query, setQuery] = useState(() => personParam ?? qParam ?? "");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortOrder>("newest");
+  const [createdFrom, setCreatedFrom] = useState("");
+  const [createdTo, setCreatedTo] = useState("");
+  const [deliveryFrom, setDeliveryFrom] = useState("");
+  const [deliveryTo, setDeliveryTo] = useState("");
+  const [prevPerson, setPrevPerson] = useState(personParam);
+  const [prevQ, setPrevQ] = useState(qParam);
+  if (personParam !== prevPerson || qParam !== prevQ) {
+    setPrevPerson(personParam);
+    setPrevQ(qParam);
+    const next = personParam ?? qParam ?? "";
+    if (next) setQuery(next);
+  }
   const [selectedDeal, setSelectedDeal] = useState<Deal | null>(null);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
   const [dealToCancel, setDealToCancel] = useState<Deal | null>(null);
@@ -47,8 +66,8 @@ export default function DealsPage() {
   const summary = useMemo(() => {
     return {
       total: deals.length,
-      active: deals.filter((d) => d.status === "active").length,
-      pending: deals.filter((d) => d.status === "pending").length,
+      active: deals.filter((d) => ["active", "in_progress", "awaiting_confirmation", "ready_for_release"].includes(d.status)).length,
+      pending: deals.filter((d) => ["pending", "awaiting_payment"].includes(d.status)).length,
       completed: deals.filter((d) => d.status === "completed").length,
     };
   }, [deals]);
@@ -63,7 +82,10 @@ export default function DealsPage() {
             v.toLowerCase().includes(q),
           );
         const matchesStatus = status === "all" || deal.status === status;
-        return matchesSearch && matchesStatus;
+        const createdDay = deal.createdAt.slice(0, 10);
+        const matchesCreated = (!createdFrom || createdDay >= createdFrom) && (!createdTo || createdDay <= createdTo);
+        const matchesDelivery = (!deliveryFrom || deal.deliveryDate >= deliveryFrom) && (!deliveryTo || deal.deliveryDate <= deliveryTo);
+        return matchesSearch && matchesStatus && matchesCreated && matchesDelivery;
       })
       .sort((a, b) => {
         if (sort === "amount_high") return b.amount - a.amount || b.createdAt.localeCompare(a.createdAt);
@@ -71,7 +93,7 @@ export default function DealsPage() {
         if (sort === "oldest") return a.createdAt.localeCompare(b.createdAt);
         return b.createdAt.localeCompare(a.createdAt); // newest
       });
-  }, [deals, query, status, sort]);
+  }, [deals, query, status, sort, createdFrom, createdTo, deliveryFrom, deliveryTo]);
 
   // Keep selected/editing deal in sync with latest store state.
   const liveSelectedDeal = selectedDeal ? deals.find((d) => d.id === selectedDeal.id) ?? null : null;
@@ -97,7 +119,7 @@ export default function DealsPage() {
         </div>
         <Link
           href="/deals/create"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#07211d] hover:bg-accent-hover"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
         >
           <PlusCircle size={16} />
           Create deal
@@ -108,8 +130,8 @@ export default function DealsPage() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard label="Total Deals" value={summary.total} icon={Wallet} iconClass="text-accent" />
         <SummaryCard label="Active Deals" value={summary.active} icon={Handshake} iconClass="text-accent" />
-        <SummaryCard label="Pending Deals" value={summary.pending} icon={Clock3} iconClass="text-amber-300" />
-        <SummaryCard label="Completed Deals" value={summary.completed} icon={CheckCircle2} iconClass="text-emerald-400" />
+        <SummaryCard label="Pending Deals" value={summary.pending} icon={Clock3} iconClass="text-warning" />
+        <SummaryCard label="Completed Deals" value={summary.completed} icon={CheckCircle2} iconClass="text-success" />
       </section>
 
       {/* Listing */}
@@ -139,7 +161,7 @@ export default function DealsPage() {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as StatusFilter)}
-              className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 [color-scheme:dark]"
+              className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 "
             >
               {statusFilters.map((item) => (
                 <option key={item.value} value={item.value}>{item.label}</option>
@@ -152,7 +174,7 @@ export default function DealsPage() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOrder)}
-              className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 [color-scheme:dark]"
+              className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 "
             >
               <option value="newest">Date — newest first</option>
               <option value="oldest">Date — oldest first</option>
@@ -160,6 +182,31 @@ export default function DealsPage() {
               <option value="amount_low">Amount — lowest first</option>
             </select>
           </label>
+
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Created from
+            <input type="date" value={createdFrom} onChange={(e) => setCreatedFrom(e.target.value)} className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 " />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Created to
+            <input type="date" value={createdTo} onChange={(e) => setCreatedTo(e.target.value)} className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 " />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Delivery from
+            <input type="date" value={deliveryFrom} onChange={(e) => setDeliveryFrom(e.target.value)} className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 " />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Delivery to
+            <input type="date" value={deliveryTo} onChange={(e) => setDeliveryTo(e.target.value)} className="h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 " />
+          </label>
+
+          {(query || status !== "all" || createdFrom || createdTo || deliveryFrom || deliveryTo) && (
+            <div className="flex items-end">
+              <button type="button" onClick={() => { setQuery(""); setStatus("all"); setSort("newest"); setCreatedFrom(""); setCreatedTo(""); setDeliveryFrom(""); setDeliveryTo(""); }} className="h-10 rounded-xl px-3 text-sm font-medium text-accent hover:bg-accent-soft">
+                Clear filters
+              </button>
+            </div>
+          )}
         </div>
 
         {filteredDeals.length === 0 ? (
@@ -172,13 +219,13 @@ export default function DealsPage() {
                 : "Try a different search or adjust your filters."}
             </p>
             {deals.length === 0 ? (
-              <Link href="/deals/create" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#07211d] hover:bg-accent-hover">
+              <Link href="/deals/create" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
                 <PlusCircle size={16} /> Create deal
               </Link>
             ) : (
               <button
                 type="button"
-                onClick={() => { setQuery(""); setStatus("all"); setSort("newest"); }}
+                onClick={() => { setQuery(""); setStatus("all"); setSort("newest"); setCreatedFrom(""); setCreatedTo(""); setDeliveryFrom(""); setDeliveryTo(""); }}
                 className="mt-4 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
               >
                 Clear filters
@@ -192,7 +239,7 @@ export default function DealsPage() {
               <table className="w-full min-w-[1080px] text-left text-sm">
                 <thead className="border-b border-border bg-surface-muted/60 text-xs text-muted-foreground">
                   <tr>
-                    {["Deal ID", "Title", "Buyer", "Seller", "Amount", "Created", "Delivery date", "Status", "Actions"].map((h) => (
+                    {["Deal ID", "Title", "Buyer", "Seller", "Amount", "Delivery date", "Status", "Current milestone", "Actions"].map((h) => (
                       <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 font-medium">{h}</th>
                     ))}
                   </tr>
@@ -205,20 +252,20 @@ export default function DealsPage() {
                       <td className="px-4 py-4 text-muted">{deal.buyerName}</td>
                       <td className="px-4 py-4 text-muted">{deal.sellerName}</td>
                       <td className="whitespace-nowrap px-4 py-4 font-medium text-foreground">{formatCurrency(deal.amount, deal.currency)}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-muted">{formatDateLong(deal.createdAt)}</td>
                       <td className="whitespace-nowrap px-4 py-4 text-muted">{formatDateLong(deal.deliveryDate)}</td>
-                      <td className="px-4 py-4"><Badge variant={deal.status} label={deal.status} /></td>
+                      <td className="px-4 py-4"><Badge variant={deal.status} /></td>
+                      <td className="px-4 py-4 text-sm text-muted">{getCurrentMilestoneLabel(deal.milestones)}</td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2">
                           <ActionButton label="View" icon={Eye} onClick={() => setSelectedDeal(deal)} />
                           <ActionButton label="Edit" icon={Pencil} onClick={() => setEditingDeal(deal)} />
-                          {deal.status === "pending" && (
+                          {(deal.status === "pending" || deal.status === "awaiting_payment") && (
                             <ActionButton label="Cancel" icon={Ban} onClick={() => setDealToCancel(deal)} danger />
                           )}
                           <Link
-                            href="/transactions"
+                            href={`/deals/tracking?deal=${deal.id}`}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-surface-hover hover:text-foreground"
-                            title="Go to transactions"
+                            title="Track deal"
                           >
                             <ArrowUpRight size={14} />
                             <span className="hidden 2xl:inline">Track</span>
@@ -241,7 +288,7 @@ export default function DealsPage() {
                       <h3 className="mt-1 font-medium text-foreground">{deal.title}</h3>
                       <p className="mt-1 text-sm text-muted">{deal.buyerName} → {deal.sellerName}</p>
                     </div>
-                    <Badge variant={deal.status} label={deal.status} />
+                    <Badge variant={deal.status} />
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
@@ -253,13 +300,14 @@ export default function DealsPage() {
                       <p className="text-foreground">{formatDateLong(deal.deliveryDate)}</p>
                     </div>
                   </div>
+                  <p className="text-xs text-muted"><span className="text-muted-foreground">Current milestone:</span> <span className="text-foreground">{getCurrentMilestoneLabel(deal.milestones)}</span></p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <ActionButton label="View" icon={Eye} onClick={() => setSelectedDeal(deal)} />
                     <ActionButton label="Edit" icon={Pencil} onClick={() => setEditingDeal(deal)} />
-                    {deal.status === "pending" && (
+                    {(deal.status === "pending" || deal.status === "awaiting_payment") && (
                       <ActionButton label="Cancel" icon={Ban} onClick={() => setDealToCancel(deal)} danger />
                     )}
-                    <Link href="/transactions" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-surface-hover hover:text-foreground">
+                    <Link href={`/deals/tracking?deal=${deal.id}`} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted hover:bg-surface-hover hover:text-foreground">
                       <ArrowUpRight size={14} /> Track
                     </Link>
                   </div>
@@ -351,7 +399,7 @@ function ActionButton({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
         danger
-          ? "border-red-500/20 text-red-400 hover:bg-red-500/10"
+          ? "border-red-500/20 text-danger hover:bg-red-500/10"
           : "border-border text-muted hover:bg-surface-hover hover:text-foreground"
       }`}
     >
@@ -379,7 +427,7 @@ function ConfirmCancelDialog({
         className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-danger">
             <AlertTriangle size={20} />
           </div>
           <div>
@@ -401,12 +449,21 @@ function ConfirmCancelDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex items-center justify-center rounded-xl bg-red-500/15 px-4 py-2.5 text-sm font-semibold text-red-300 hover:bg-red-500/20"
+            className="inline-flex items-center justify-center rounded-xl bg-red-500/15 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-red-500/20"
           >
             Cancel deal
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+
+export default function DealsPage() {
+  return (
+    <Suspense fallback={<div className="panel px-6 py-10 text-sm text-muted">Loading deals...</div>}>
+      <DealsPageContent />
+    </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { TransactionHistory } from "@/components/transactions/TransactionHistory";
 import { transactionHistory } from "@/lib/transaction-data";
 
@@ -14,7 +15,9 @@ export default function TransactionsPage() {
         </p>
       </div>
 
-      <TransactionHistory transactions={transactionHistory} />
+      <Suspense fallback={<div className="panel px-6 py-10 text-sm text-muted">Loading transactions...</div>}>
+        <TransactionHistory transactions={transactionHistory} />
+      </Suspense>
     </div>
   );
 }

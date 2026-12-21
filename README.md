@@ -1,36 +1,152 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TrustFlow
 
-## Getting Started
+TrustFlow is a polished, dark-mode escrow and payment management dashboard built as a front-end demonstration. It simulates deal creation, deal tracking, milestone progress, transaction review, notifications, and global search using mock/local data only.
 
-First, run the development server:
+> **Important:** TrustFlow is a simulated escrow application. It does **not** process real payments, connect to payment gateways, authenticate users, or call external APIs. All deals, transactions, notifications, and milestone actions are demonstration data stored locally in the browser.
+
+## Key Features
+
+- **Dark fintech dashboard shell** with collapsible desktop sidebar and responsive mobile drawer.
+- **Overview dashboard** with stat cards, recent transactions, recent deals, deal progress, and quick actions.
+- **Create Deal** multi-step form with inline validation, review step, unique deal IDs, and simulated confirmation.
+- **My Deals & Deal Management** with:
+  - Summary cards (Total, Active, Pending, Completed).
+  - Search, status/date filters, sorting, and empty states.
+  - View details, edit, and cancel pending/awaiting-payment deals.
+  - Current milestone display and tracking links.
+- **Milestones & Deal Tracking** with:
+  - Seven-stage timeline: Deal Created → Payment Awaited → Payment Confirmed → Work/Delivery → Buyer Confirmation → Funds Released → Deal Completed.
+  - Sequenced simulated actions and automatic deal status updates.
+  - Responsive timeline with per-milestone status, dates, and responsible participants.
+- **Transactions** with search, status/date/amount filters, sorting, pagination, and detail modals.
+- **Notifications** generated automatically by real app events (deal created/updated/cancelled, milestone confirmations/payments/releases), with unread count, filters, mark-read, mark-all-read, and clear actions.
+- **Global Search** across deals, transactions, buyers, sellers, deal IDs, and transaction IDs, with grouped results and keyboard navigation.
+- **Settings** page with locally saved profile, notification, and demo security preferences.
+- **Local persistence** for deals (including milestones/updates), notifications, and settings via `localStorage`.
+
+## Technology Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS
+- Lucide React
+- ESLint
+
+No backend, database, authentication provider, payment gateway, or external API is used.
+
+## Screenshots
+
+Screenshots can be added here after running the app locally:
+
+- **Dashboard overview:** `http://localhost:3000/`
+- **My Deals:** `http://localhost:3000/deals`
+- **Create Deal:** `http://localhost:3000/deals/create`
+- **Deal Tracking:** `http://localhost:3000/deals/tracking`
+- **Transactions:** `http://localhost:3000/transactions`
+- **Settings:** `http://localhost:3000/settings`
+
+> Suggested screenshot workflow: run `npm run dev`, open each route at a desktop viewport (1440×900) and a mobile viewport (390×844), then save images under `public/screenshots/` and reference them here.
+
+## Installation
+
+```bash
+git clone https://github.com/Adamsteni/trustflow.git
+cd trustflow
+npm install
+```
+
+## Development Setup
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Available scripts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev     # start development server
+npm run lint    # run ESLint
+npm run build   # create production build
+npm start       # run production build locally
+npx tsc --noEmit # TypeScript type-check only
+```
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+No environment variables or secrets are required for this simulated application. Do not commit `.env` files; `.env*` entries are already ignored in `.gitignore`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/
+  app/
+    (dashboard)/
+      layout.tsx                 # providers + dashboard shell
+      page.tsx                   # overview dashboard
+      deals/
+        page.tsx                 # My Deals + management
+        create/page.tsx          # Create Deal flow
+        tracking/page.tsx        # Milestones + deal tracking
+      transactions/page.tsx      # transaction history
+      settings/page.tsx          # local demo settings
+    globals.css                  # dark theme tokens/base styles
+    layout.tsx                   # root metadata/fonts
+  components/
+    dashboard/                   # stat cards, recent deals/transactions, quick actions
+    deals/                       # deal details, edit modal, timeline
+    layout/                      # sidebar, topbar, dashboard shell
+    transactions/                # transaction history + details
+    ui/                          # shared UI primitives (Badge)
+  lib/
+    deals-store.tsx              # shared deals state + notifications + localStorage
+    mock-data.ts                 # mock deals/stats seed data
+    milestones.ts                # milestone templates/order/transition logic
+    notifications-store.tsx      # notifications state + localStorage
+    transaction-data.ts          # mock transaction history
+    utils.ts                     # formatting helpers
+  types/
+    index.ts                     # shared TypeScript types
+```
 
-## Deploy on Vercel
+## Data & Persistence
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Deals, milestones, deal edits, and cancellations are stored in React state and persisted to `localStorage` (`trustflow-deals-v1`).
+- Notifications and their read/unread status are persisted to `localStorage` (`trustflow-notifications-v1`).
+- Settings are persisted to `localStorage` (`trustflow-settings-v1`).
+- Transactions are seeded mock data from `src/lib/transaction-data.ts`.
+- LocalStorage reads/writes are guarded and hydrated client-side to avoid SSR/Next.js hydration issues.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment (Vercel)
+
+This project is a standard Next.js App Router application and can be deployed to Vercel without environment variables:
+
+1. Push the repository to GitHub (only after approval).
+2. In Vercel, choose **Add New → Project** and import the GitHub repo.
+3. Framework preset: **Next.js**; build command `npm run build`; output defaults are fine.
+4. Deploy. No environment variables are required.
+
+Verify locally before deploying:
+
+```bash
+npm install
+npm run lint
+npx tsc --noEmit
+npm run build
+npm start
+```
+
+## Future Improvements
+
+- Add a real backend/database and authenticated multi-user workspaces.
+- Connect real escrow/payment providers with webhooks and audit logs.
+- Add dedicated detail routes for deals and transactions instead of query-param/modal views.
+- Add role-based milestone permissions (buyer/seller/platform) and email/SMS notification delivery.
+- Add charts/reporting, document uploads, and richer transaction-milestone relationships.
+- Add automated unit/integration/e2e tests and CI.
+
+## Disclaimer
+
+TrustFlow is for demonstration/learning purposes only. It is not a financial product, does not hold funds, and should not be used for real escrow or payment processing.

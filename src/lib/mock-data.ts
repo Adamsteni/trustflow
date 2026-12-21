@@ -1,4 +1,4 @@
-import type { Deal, StatCardItem, Transaction } from "@/types";
+import type { Deal, DealMilestone, StatCardItem, Transaction } from "@/types";
 import { transactionHistory } from "./transaction-data";
 
 export const stats: StatCardItem[] = [
@@ -30,6 +30,26 @@ export const stats: StatCardItem[] = [
 
 export const recentTransactions: Transaction[] = transactionHistory.slice(0, 5);
 
+const m = (
+  key: DealMilestone["key"],
+  title: string,
+  description: string,
+  responsible: DealMilestone["responsible"],
+  status: DealMilestone["status"],
+  occurredAt?: string,
+  actionLabel?: string,
+): DealMilestone => ({ key, title, description, responsible, status, occurredAt, actionLabel });
+
+const baseMilestones = {
+  created: (at: string) => m("deal_created", "Deal Created", "Deal terms were created and saved in TrustFlow.", "System", "completed", at),
+  paymentAwaited: (status: DealMilestone["status"], at?: string) => m("payment_awaited", "Payment Awaited", "Waiting for the buyer's payment to be confirmed into escrow.", "Buyer", status, at, "Confirm payment received"),
+  paymentConfirmed: (status: DealMilestone["status"], at?: string) => m("payment_confirmed", "Payment Confirmed", "Escrow payment has been confirmed and the deal can proceed.", "Platform", status, at),
+  delivery: (status: DealMilestone["status"], at?: string) => m("delivery_in_progress", "Work or Delivery in Progress", "The seller is working on or delivering the agreed goods/services.", "Seller", status, at, "Mark delivery as completed"),
+  buyerConfirm: (status: DealMilestone["status"], at?: string) => m("buyer_confirmation", "Buyer Confirmation", "Buyer reviews the delivery and confirms receipt/satisfaction.", "Buyer", status, at, "Confirm receipt (buyer)"),
+  fundsReleased: (status: DealMilestone["status"], at?: string) => m("funds_released", "Funds Released", "Escrow funds are released to the seller after confirmation.", "Platform", status, at, "Simulate fund release"),
+  completed: (status: DealMilestone["status"], at?: string) => m("deal_completed", "Deal Completed", "The deal is fully completed and recorded.", "System", status, at),
+};
+
 export const recentDeals: Deal[] = [
   {
     id: "DL-2201",
@@ -43,10 +63,19 @@ export const recentDeals: Deal[] = [
     currency: "USD",
     deliveryDate: "2026-04-28",
     terms: "50% released on design approval, 50% released after final delivery and QA.",
-    status: "active",
+    status: "in_progress",
     createdAt: "2026-04-10T09:00:00Z",
+    milestones: [
+      baseMilestones.created("2026-04-10T09:00:00Z"),
+      baseMilestones.paymentAwaited("completed", "2026-04-11T10:00:00Z"),
+      baseMilestones.paymentConfirmed("completed", "2026-04-11T10:00:00Z"),
+      baseMilestones.delivery("in_progress"),
+      baseMilestones.buyerConfirm("pending"),
+      baseMilestones.fundsReleased("pending"),
+      baseMilestones.completed("pending"),
+    ],
     activity: [
-      { label: "Deal moved to active", occurredAt: "2026-04-11T10:00:00Z" },
+      { label: "Payment confirmed; delivery/work in progress", occurredAt: "2026-04-11T10:00:00Z" },
       { label: "Deal created", occurredAt: "2026-04-10T09:00:00Z" },
     ],
     client: "Acme Design Co.",
@@ -64,10 +93,19 @@ export const recentDeals: Deal[] = [
     currency: "USD",
     deliveryDate: "2026-05-02",
     terms: "Funds released after milestone demo and buyer acceptance.",
-    status: "pending",
+    status: "awaiting_payment",
     createdAt: "2026-04-12T11:30:00Z",
+    milestones: [
+      baseMilestones.created("2026-04-12T11:30:00Z"),
+      baseMilestones.paymentAwaited("in_progress"),
+      baseMilestones.paymentConfirmed("pending"),
+      baseMilestones.delivery("pending"),
+      baseMilestones.buyerConfirm("pending"),
+      baseMilestones.fundsReleased("pending"),
+      baseMilestones.completed("pending"),
+    ],
     activity: [
-      { label: "Deal created (Pending)", occurredAt: "2026-04-12T11:30:00Z" },
+      { label: "Deal created (Awaiting Payment)", occurredAt: "2026-04-12T11:30:00Z" },
     ],
     client: "NovaTech Solutions",
     dueDate: "May 02, 2026",
@@ -86,9 +124,20 @@ export const recentDeals: Deal[] = [
     terms: "Full release after delivery of final brand assets.",
     status: "completed",
     createdAt: "2026-03-28T14:00:00Z",
+    milestones: [
+      baseMilestones.created("2026-03-28T14:00:00Z"),
+      baseMilestones.paymentAwaited("completed", "2026-03-29T09:00:00Z"),
+      baseMilestones.paymentConfirmed("completed", "2026-03-29T09:00:00Z"),
+      baseMilestones.delivery("completed", "2026-04-08T12:00:00Z"),
+      baseMilestones.buyerConfirm("completed", "2026-04-09T10:00:00Z"),
+      baseMilestones.fundsReleased("completed", "2026-04-10T16:00:00Z"),
+      baseMilestones.completed("completed", "2026-04-10T16:00:00Z"),
+    ],
     activity: [
-      { label: "Deal completed", occurredAt: "2026-04-10T16:00:00Z" },
-      { label: "Deal moved to active", occurredAt: "2026-03-29T09:00:00Z" },
+      { label: "Funds released and deal completed", occurredAt: "2026-04-10T16:00:00Z" },
+      { label: "Buyer confirmed receipt; ready for fund release", occurredAt: "2026-04-09T10:00:00Z" },
+      { label: "Delivery marked as completed; awaiting buyer confirmation", occurredAt: "2026-04-08T12:00:00Z" },
+      { label: "Payment confirmed; delivery/work in progress", occurredAt: "2026-03-29T09:00:00Z" },
       { label: "Deal created", occurredAt: "2026-03-28T14:00:00Z" },
     ],
     client: "Greenline Studio",
@@ -106,10 +155,19 @@ export const recentDeals: Deal[] = [
     currency: "USD",
     deliveryDate: "2026-05-12",
     terms: "30% upfront release, 70% after campaign launch and report delivery.",
-    status: "active",
+    status: "in_progress",
     createdAt: "2026-04-08T10:15:00Z",
+    milestones: [
+      baseMilestones.created("2026-04-08T10:15:00Z"),
+      baseMilestones.paymentAwaited("completed", "2026-04-09T08:00:00Z"),
+      baseMilestones.paymentConfirmed("completed", "2026-04-09T08:00:00Z"),
+      baseMilestones.delivery("in_progress"),
+      baseMilestones.buyerConfirm("pending"),
+      baseMilestones.fundsReleased("pending"),
+      baseMilestones.completed("pending"),
+    ],
     activity: [
-      { label: "Deal moved to active", occurredAt: "2026-04-09T08:00:00Z" },
+      { label: "Payment confirmed; delivery/work in progress", occurredAt: "2026-04-09T08:00:00Z" },
       { label: "Deal created", occurredAt: "2026-04-08T10:15:00Z" },
     ],
     client: "Summit Ventures",

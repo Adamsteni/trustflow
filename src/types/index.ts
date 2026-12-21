@@ -1,6 +1,36 @@
 export type TransactionStatus = "completed" | "pending" | "processing" | "failed";
 
-export type DealStatus = "active" | "completed" | "pending" | "disputed" | "cancelled";
+export type DealStatus =
+  | "pending"
+  | "awaiting_payment"
+  | "active"
+  | "in_progress"
+  | "awaiting_confirmation"
+  | "ready_for_release"
+  | "completed"
+  | "disputed"
+  | "cancelled";
+
+export type MilestoneStatus = "completed" | "in_progress" | "pending";
+
+export type MilestoneKey =
+  | "deal_created"
+  | "payment_awaited"
+  | "payment_confirmed"
+  | "delivery_in_progress"
+  | "buyer_confirmation"
+  | "funds_released"
+  | "deal_completed";
+
+export type DealMilestone = {
+  key: MilestoneKey;
+  title: string;
+  description: string;
+  status: MilestoneStatus;
+  occurredAt?: string; // ISO timestamp when completed/entered
+  responsible: "System" | "Buyer" | "Seller" | "Platform";
+  actionLabel?: string; // simulated action label for the next step
+};
 
 export type Transaction = {
   id: string;
@@ -47,6 +77,7 @@ export type Deal = {
   status: DealStatus;
   createdAt: string; // ISO timestamp
   activity: DealActivity[];
+  milestones: DealMilestone[];
   // Legacy/display helpers kept for existing dashboard cards
   client: string;
   dueDate: string;

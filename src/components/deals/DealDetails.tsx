@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Calendar, Mail, User, X } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency, formatDateLong } from "@/lib/utils";
+import { getCurrentMilestoneLabel } from "@/lib/milestones";
 import type { Deal } from "@/types";
 
 function formatActivityTime(value: string) {
@@ -76,7 +77,11 @@ export function DealDetails({
               <p className="text-2xl font-semibold">{formatCurrency(deal.amount, deal.currency)}</p>
               <p className="mt-1 text-sm text-muted">Agreed amount ({deal.currency})</p>
             </div>
-            <Badge variant={deal.status} label={deal.status} />
+            <Badge variant={deal.status} />
+          </div>
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Current milestone</p>
+            <p className="mt-1 text-sm text-foreground">{getCurrentMilestoneLabel(deal.milestones)}</p>
           </div>
         </div>
 
@@ -146,10 +151,10 @@ export function DealDetails({
 
         <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-between">
           <Link
-            href="/transactions"
+            href={`/deals/tracking?deal=${deal.id}`}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover"
           >
-            View transactions
+            Track deal progress
             <ArrowUpRight size={15} />
           </Link>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
@@ -163,7 +168,7 @@ export function DealDetails({
             <button
               type="button"
               onClick={onEdit}
-              className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#07211d] hover:bg-accent-hover"
+              className="inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
             >
               Edit deal
             </button>

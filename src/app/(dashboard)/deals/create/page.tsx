@@ -91,7 +91,7 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.Re
 function ErrorText({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-danger">
       <AlertCircle size={13} />
       <span>{message}</span>
     </p>
@@ -180,18 +180,18 @@ export default function CreateDealPage() {
       {step === "success" && createdDeal && (
         <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-4 sm:px-5">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-400" size={20} />
+            <CheckCircle2 className="mt-0.5 shrink-0 text-success" size={20} />
             <div>
               <p className="font-semibold text-foreground">Deal created successfully</p>
               <p className="mt-1 text-sm text-muted">
                 <span className="font-medium text-foreground">{createdDeal.title}</span> was created with ID{" "}
                 <span className="font-mono text-accent">{createdDeal.id}</span> and status{" "}
-                <span className="text-amber-300">Pending</span>.
+                <span className="text-warning">Awaiting Payment</span>.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href="/deals"
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#07211d] hover:bg-accent-hover"
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover"
                 >
                   View My Deals
                 </Link>
@@ -225,7 +225,7 @@ export default function CreateDealPage() {
 
               <div className="space-y-5">
                 <div>
-                  <FieldLabel htmlFor="title">Deal title <span className="text-red-400">*</span></FieldLabel>
+                  <FieldLabel htmlFor="title">Deal title <span className="text-danger">*</span></FieldLabel>
                   <input
                     id="title"
                     type="text"
@@ -238,7 +238,7 @@ export default function CreateDealPage() {
                 </div>
 
                 <div>
-                  <FieldLabel htmlFor="description">Deal description <span className="text-red-400">*</span></FieldLabel>
+                  <FieldLabel htmlFor="description">Deal description <span className="text-danger">*</span></FieldLabel>
                   <textarea
                     id="description"
                     value={form.description}
@@ -252,7 +252,7 @@ export default function CreateDealPage() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <FieldLabel htmlFor="buyerName">Buyer name <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="buyerName">Buyer name <span className="text-danger">*</span></FieldLabel>
                     <div className="relative">
                       <User size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
@@ -268,7 +268,7 @@ export default function CreateDealPage() {
                   </div>
 
                   <div>
-                    <FieldLabel htmlFor="buyerEmail">Buyer email <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="buyerEmail">Buyer email <span className="text-danger">*</span></FieldLabel>
                     <div className="relative">
                       <Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
@@ -284,7 +284,7 @@ export default function CreateDealPage() {
                   </div>
 
                   <div>
-                    <FieldLabel htmlFor="sellerName">Seller name <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="sellerName">Seller name <span className="text-danger">*</span></FieldLabel>
                     <div className="relative">
                       <User size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
@@ -300,7 +300,7 @@ export default function CreateDealPage() {
                   </div>
 
                   <div>
-                    <FieldLabel htmlFor="sellerEmail">Seller email <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="sellerEmail">Seller email <span className="text-danger">*</span></FieldLabel>
                     <div className="relative">
                       <Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
@@ -318,7 +318,7 @@ export default function CreateDealPage() {
 
                 <div className="grid gap-5 sm:grid-cols-3">
                   <div className="sm:col-span-2">
-                    <FieldLabel htmlFor="amount">Deal amount <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="amount">Deal amount <span className="text-danger">*</span></FieldLabel>
                     <div className="relative">
                       <Wallet size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       <input
@@ -336,12 +336,12 @@ export default function CreateDealPage() {
                   </div>
 
                   <div>
-                    <FieldLabel htmlFor="currency">Currency <span className="text-red-400">*</span></FieldLabel>
+                    <FieldLabel htmlFor="currency">Currency <span className="text-danger">*</span></FieldLabel>
                     <select
                       id="currency"
                       value={form.currency}
                       onChange={(e) => setField("currency", e.target.value as "NGN" | "USD")}
-                      className={`${inputClass()} [color-scheme:dark]`}
+                      className={`${inputClass()} `}
                     >
                       <option value="NGN">NGN (₦)</option>
                       <option value="USD">USD ($)</option>
@@ -350,7 +350,7 @@ export default function CreateDealPage() {
                 </div>
 
                 <div>
-                  <FieldLabel htmlFor="deliveryDate">Expected delivery date <span className="text-red-400">*</span></FieldLabel>
+                  <FieldLabel htmlFor="deliveryDate">Expected delivery date <span className="text-danger">*</span></FieldLabel>
                   <div className="relative">
                     <Calendar size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                     <input
@@ -358,14 +358,14 @@ export default function CreateDealPage() {
                       type="date"
                       value={form.deliveryDate}
                       onChange={(e) => setField("deliveryDate", e.target.value)}
-                      className={`${inputClass(errors.deliveryDate)} pl-9 [color-scheme:dark]`}
+                      className={`${inputClass(errors.deliveryDate)} pl-9 `}
                     />
                   </div>
                   <ErrorText message={errors.deliveryDate} />
                 </div>
 
                 <div>
-                  <FieldLabel htmlFor="terms">Deal terms and conditions <span className="text-red-400">*</span></FieldLabel>
+                  <FieldLabel htmlFor="terms">Deal terms and conditions <span className="text-danger">*</span></FieldLabel>
                   <textarea
                     id="terms"
                     value={form.terms}
@@ -379,10 +379,10 @@ export default function CreateDealPage() {
               </div>
 
               <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end">
-                <p className="text-xs text-muted-foreground sm:mr-auto">Fields marked with <span className="text-red-400">*</span> are required.</p>
+                <p className="text-xs text-muted-foreground sm:mr-auto">Fields marked with <span className="text-danger">*</span> are required.</p>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-[#07211d] transition hover:bg-accent-hover"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
                 >
                   Review deal
                 </button>
@@ -438,7 +438,7 @@ export default function CreateDealPage() {
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-[#07211d] transition hover:bg-accent-hover"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-accent-hover"
                 >
                   <BadgeCheck size={16} />
                   Confirm & create deal
@@ -454,7 +454,7 @@ export default function CreateDealPage() {
               <div className="mt-5 space-y-5">
                 <ReviewSection title="Deal information">
                   <ReviewRow label="Deal ID" value={createdDeal.id} mono />
-                  <ReviewRow label="Status" value="Pending" />
+                  <ReviewRow label="Status" value="Awaiting Payment" />
                   <ReviewRow label="Title" value={createdDeal.title} />
                   <ReviewRow label="Amount" value={formatCurrency(createdDeal.amount, createdDeal.currency)} />
                   <ReviewRow label="Delivery date" value={formatDateLong(createdDeal.deliveryDate)} />
@@ -475,7 +475,7 @@ export default function CreateDealPage() {
             <ol className="mt-4 space-y-4 text-sm">
               <StepItem number="1" title="Fill in deal details" text="Enter the buyer, seller, amount, and terms." active={step === "form"} />
               <StepItem number="2" title="Review & confirm" text="Check the details before creating the deal." active={step === "review"} />
-              <StepItem number="3" title="Deal created (Pending)" text="The deal is saved locally and appears in My Deals." active={step === "success"} />
+              <StepItem number="3" title="Deal created (Awaiting Payment)" text="The deal is saved locally and appears in My Deals and tracking." active={step === "success"} />
             </ol>
           </div>
 
@@ -524,7 +524,7 @@ function StepItem({
     <li className="flex gap-3">
       <span
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-          active ? "bg-accent text-[#07211d]" : "bg-surface-muted text-muted border border-border"
+          active ? "bg-accent text-on-accent" : "bg-surface-muted text-muted border border-border"
         }`}
       >
         {number}

@@ -12,8 +12,8 @@ type StatCardProps = {
 
 export function StatCard({ label, value, change, trend, icon: Icon }: StatCardProps) {
   const trendStyles = {
-    up: "text-emerald-400",
-    down: "text-red-400",
+    up: "text-success",
+    down: "text-danger",
     neutral: "text-muted",
   };
 
@@ -21,14 +21,14 @@ export function StatCard({ label, value, change, trend, icon: Icon }: StatCardPr
 
   return (
     <div className="panel p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-muted">{label}</p>
-          <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <p className="mt-3 text-xl font-semibold tracking-tight text-foreground 2xl:text-2xl">
             {value}
           </p>
         </div>
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <Icon size={20} />
         </div>
       </div>

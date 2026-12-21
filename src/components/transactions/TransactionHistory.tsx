@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle, ArrowLeftRight, CheckCircle2, ChevronLeft, ChevronRight,
   Clock3, Eye, Search, SearchX,
@@ -13,7 +14,7 @@ import { TransactionDetails } from "./TransactionDetails";
 const PAGE_SIZE = 8;
 const statuses: TransactionStatus[] = ["completed", "pending", "processing", "failed"];
 type SortOrder = "newest" | "oldest" | "highest" | "lowest";
-const inputStyle = "h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 [color-scheme:dark]";
+const inputStyle = "h-10 min-w-0 rounded-xl border border-border bg-surface-muted px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 ";
 
 function SummaryCards({ transactions }: { transactions: Transaction[] }) {
   const cards = [
@@ -41,13 +42,36 @@ function SummaryCards({ transactions }: { transactions: Transaction[] }) {
 }
 
 export function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
-  const [query, setQuery] = useState("");
+  const searchParams = useSearchParams();
+  const txParam = searchParams.get("tx");
+  const personParam = searchParams.get("person");
+
+  const [query, setQuery] = useState(() => personParam ?? txParam ?? "");
   const [status, setStatus] = useState<TransactionStatus | "all">("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [minAmount, setMinAmount] = useState("");
+  const [maxAmount, setMaxAmount] = useState("");
   const [sort, setSort] = useState<SortOrder>("newest");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Transaction | null>(null);
+  const [prevTxParam, setPrevTxParam] = useState(txParam);
+  const [prevPersonParam, setPrevPersonParam] = useState(personParam);
+  if (txParam !== prevTxParam || personParam !== prevPersonParam) {
+    setPrevTxParam(txParam);
+    setPrevPersonParam(personParam);
+    if (txParam) {
+      const match = transactions.find((t) => t.id === txParam);
+      if (match) {
+        setSelected(match);
+        setQuery(txParam);
+        setPage(1);
+      }
+    } else if (personParam) {
+      setQuery(personParam);
+      setPage(1);
+    }
+  }
 
   // Dates are stored as ISO timestamps. Their first ten characters are the UTC date.
   const search = query.trim().toLowerCase();
@@ -55,8 +79,11 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
     const matchesSearch = [tx.id, tx.description, tx.buyer.name, tx.seller.name]
       .some((value) => value.toLowerCase().includes(search));
     const day = tx.occurredAt.slice(0, 10);
+    const min = minAmount === "" ? null : Number(minAmount);
+    const max = maxAmount === "" ? null : Number(maxAmount);
+    const matchesAmount = (min === null || tx.amount >= min) && (max === null || tx.amount <= max);
     return matchesSearch && (status === "all" || tx.status === status)
-      && (!from || day >= from) && (!to || day <= to);
+      && (!from || day >= from) && (!to || day <= to) && matchesAmount;
   }).sort((a, b) => {
     if (sort === "highest") return b.amount - a.amount || b.occurredAt.localeCompare(a.occurredAt);
     if (sort === "lowest") return a.amount - b.amount || b.occurredAt.localeCompare(a.occurredAt);
@@ -65,10 +92,10 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const hasFilters = Boolean(search || status !== "all" || from || to);
+  const hasFilters = Boolean(search || status !== "all" || from || to || minAmount || maxAmount);
 
   function resetFilters() {
-    setQuery(""); setStatus("all"); setFrom(""); setTo(""); setSort("newest"); setPage(1);
+    setQuery(""); setStatus("all"); setFrom(""); setTo(""); setMinAmount(""); setMaxAmount(""); setSort("newest"); setPage(1);
   }
 
   return (
@@ -117,6 +144,16 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
             <input type="date" className={inputStyle} value={to} min={from || undefined}
               onChange={(e) => { setTo(e.target.value); setPage(1); }} />
           </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Min amount (USD)
+            <input type="number" min="0" className={inputStyle} value={minAmount} placeholder="0"
+              onChange={(e) => { setMinAmount(e.target.value); setPage(1); }} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+            Max amount (USD)
+            <input type="number" min="0" className={inputStyle} value={maxAmount} placeholder="Any"
+              onChange={(e) => { setMaxAmount(e.target.value); setPage(1); }} />
+          </label>
           {hasFilters && (
             <div className="flex items-end">
               <button type="button" onClick={resetFilters} className="h-10 rounded-xl px-3 text-sm font-medium text-accent hover:bg-accent-soft">Clear filters</button>
@@ -130,7 +167,7 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
             <SearchX size={30} className="text-muted-foreground" aria-hidden="true" />
             <h3 className="mt-4 font-semibold">No transactions found</h3>
             <p className="mt-1 text-sm text-muted">Try a different search or adjust your filters.</p>
-            {hasFilters && <button type="button" onClick={resetFilters} className="mt-4 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-[#07211d]">Clear filters</button>}
+            {hasFilters && <button type="button" onClick={resetFilters} className="mt-4 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent">Clear filters</button>}
           </div>
         ) : (
           <>

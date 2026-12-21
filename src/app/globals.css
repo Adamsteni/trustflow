@@ -1,7 +1,8 @@
 ﻿@import "tailwindcss";
 
 :root {
-  /* TrustFlow dark theme tokens */
+  /* Dark is the default until a saved theme is applied. */
+  color-scheme: dark;
   --background: #0b1117;
   --background-elevated: #111922;
   --surface: #151d27;
@@ -17,12 +18,38 @@
   --accent: #2cb6a3;
   --accent-hover: #34c7b2;
   --accent-soft: rgba(44, 182, 163, 0.12);
+  --on-accent: #07211d;
 
   --success: #34c77b;
   --warning: #f0b45c;
   --danger: #f06a6a;
+  --info: #7dd3fc;
+  --violet: #c4b5fd;
 
   --radius: 14px;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3f6f8;
+  --background-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #edf3f5;
+  --surface-muted: #f5f8fa;
+  --border: #d7e1e6;
+  --border-subtle: #e5ecef;
+  --foreground: #172932;
+  --muted: #455d69;
+  --muted-foreground: #536c78;
+  --accent: #08796d;
+  --accent-hover: #06675d;
+  --accent-soft: rgba(8, 121, 109, 0.10);
+  --on-accent: #ffffff;
+  --success: #087546;
+  --warning: #885500;
+  --danger: #b42332;
+  --info: #08658b;
+  --violet: #6740b5;
 }
 
 @theme inline {
@@ -41,10 +68,13 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
 
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

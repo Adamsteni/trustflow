@@ -56,7 +56,7 @@ function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNo
 }
 function Err({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400"><AlertCircle size={13} /><span>{message}</span></p>;
+  return <p className="mt-1.5 flex items-center gap-1.5 text-xs text-danger"><AlertCircle size={13} /><span>{message}</span></p>;
 }
 
 export function EditDealModal({
@@ -184,25 +184,29 @@ export function EditDealModal({
             </div>
             <div>
               <Label htmlFor="edit-currency">Currency *</Label>
-              <select id="edit-currency" className={`${inputClass()} [color-scheme:dark]`} value={form.currency} onChange={(e) => setField("currency", e.target.value as "NGN" | "USD")}>
+              <select id="edit-currency" className={`${inputClass()} `} value={form.currency} onChange={(e) => setField("currency", e.target.value as "NGN" | "USD")}>
                 <option value="NGN">NGN (₦)</option>
                 <option value="USD">USD ($)</option>
               </select>
             </div>
             <div>
               <Label htmlFor="edit-status">Status</Label>
-              <select id="edit-status" className={`${inputClass()} [color-scheme:dark]`} value={form.status} onChange={(e) => setField("status", e.target.value as Deal["status"])}>
-                <option value="pending">Pending</option>
-                <option value="active">Active</option>
+              <select id="edit-status" className={`${inputClass()} `} value={form.status} onChange={(e) => setField("status", e.target.value as Deal["status"])}>
+                <option value="awaiting_payment">Awaiting Payment</option>
+                <option value="in_progress">In Progress</option>
+                <option value="awaiting_confirmation">Awaiting Confirmation</option>
+                <option value="ready_for_release">Ready for Release</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
                 <option value="disputed">Disputed</option>
+                <option value="pending">Pending (legacy)</option>
+                <option value="active">Active (legacy)</option>
               </select>
             </div>
           </div>
           <div>
             <Label htmlFor="edit-deliveryDate">Expected delivery date *</Label>
-            <input id="edit-deliveryDate" type="date" className={`${inputClass(errors.deliveryDate)} [color-scheme:dark]`} value={form.deliveryDate} onChange={(e) => setField("deliveryDate", e.target.value)} />
+            <input id="edit-deliveryDate" type="date" className={`${inputClass(errors.deliveryDate)} `} value={form.deliveryDate} onChange={(e) => setField("deliveryDate", e.target.value)} />
             <Err message={errors.deliveryDate} />
           </div>
           <div>
@@ -216,7 +220,7 @@ export function EditDealModal({
           <button type="button" onClick={onClose} className="inline-flex items-center justify-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground hover:bg-surface-hover">
             Cancel
           </button>
-          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-[#07211d] hover:bg-accent-hover">
+          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
             <Save size={16} />
             Save changes
           </button>

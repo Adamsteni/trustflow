@@ -7,11 +7,12 @@ import {
   LayoutDashboard,
   PlusCircle,
   Settings,
-  ShieldCheck,
   Briefcase,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
+import { useProfile } from "@/lib/profile";
+import { TrustFlowMark } from "@/components/brand/TrustFlowMark";
 
 const navItems = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
@@ -29,6 +30,7 @@ type SidebarProps = {
 
 export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
+  const profile = useProfile();
 
   return (
     <>
@@ -43,7 +45,7 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-border bg-[#0d131a] transition-all duration-200 lg:static lg:z-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-screen flex-col border-r border-border bg-surface-muted transition-all duration-200 lg:static lg:z-auto lg:translate-x-0",
           collapsed ? "lg:w-20" : "lg:w-72",
           mobileOpen ? "translate-x-0 w-72" : "-translate-x-full w-72",
         )}
@@ -51,9 +53,7 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
         {/* Brand */}
         <div className="flex h-18 items-center justify-between border-b border-border px-5">
           <Link href="/" className="flex items-center gap-3 overflow-hidden" onClick={onCloseMobile}>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
-              <ShieldCheck size={20} />
-            </div>
+            <TrustFlowMark className="h-11 w-11 shrink-0" />
             {!collapsed && (
               <div className="min-w-0">
                 <p className="truncate text-base font-semibold tracking-tight text-foreground">
@@ -128,12 +128,12 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
           >
             <div className={cn("flex items-center gap-3", collapsed && "lg:gap-0")}>
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-sm font-semibold text-accent">
-                J
+                {getInitials(profile.name)}
               </div>
               {!collapsed && (
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">John Adeyemi</p>
-                  <p className="truncate text-xs text-muted-foreground">john@trustflow.app</p>
+                  <p className="truncate text-sm font-medium text-foreground">{profile.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{profile.email}</p>
                 </div>
               )}
             </div>

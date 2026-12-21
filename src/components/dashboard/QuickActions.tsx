@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightLeft, PlusCircle, FileText } from "lucide-react";
+import { ArrowRightLeft, PlusCircle, Route } from "lucide-react";
 
 const actions = [
   {
@@ -10,17 +10,17 @@ const actions = [
     primary: true,
   },
   {
-    label: "New transaction",
-    description: "Record a manual payment entry",
-    href: "/transactions",
-    icon: ArrowRightLeft,
+    label: "Track deal progress",
+    description: "View milestones and take next actions",
+    href: "/deals/tracking",
+    icon: Route,
     primary: false,
   },
   {
-    label: "View reports",
-    description: "Check performance and activity",
-    href: "/settings",
-    icon: FileText,
+    label: "View transactions",
+    description: "Review payment and escrow activity",
+    href: "/transactions",
+    icon: ArrowRightLeft,
     primary: false,
   },
 ];
@@ -42,7 +42,7 @@ export function QuickActions() {
               href={action.href}
               className={
                 action.primary
-                  ? "flex items-center gap-4 rounded-xl bg-accent px-4 py-3.5 text-[#07211d] transition hover:bg-accent-hover"
+                  ? "flex items-center gap-4 rounded-xl bg-accent px-4 py-3.5 text-on-accent transition hover:bg-accent-hover"
                   : "flex items-center gap-4 rounded-xl border border-border bg-surface-muted/40 px-4 py-3.5 transition hover:bg-surface-hover"
               }
             >
@@ -59,7 +59,7 @@ export function QuickActions() {
                 <p className={action.primary ? "text-sm font-semibold" : "text-sm font-medium text-foreground"}>
                   {action.label}
                 </p>
-                <p className={action.primary ? "text-xs text-[#0a2e28]/75" : "text-xs text-muted-foreground"}>
+                <p className={action.primary ? "text-xs text-on-accent/80" : "text-xs text-muted-foreground"}>
                   {action.description}
                 </p>
               </div>

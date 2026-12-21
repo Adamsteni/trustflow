@@ -7,13 +7,17 @@ import { RecentDeals } from "@/components/dashboard/RecentDeals";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { recentTransactions, stats } from "@/lib/mock-data";
 import { useDeals } from "@/lib/deals-store";
+import { useProfile } from "@/lib/profile";
 
 const statIcons = [Wallet, Handshake, ReceiptText, Clock3];
 
 export default function OverviewPage() {
   const { deals } = useDeals();
+  const profile = useProfile();
 
-  const activeDealsCount = deals.filter((d) => d.status === "active").length;
+  const activeDealsCount = deals.filter((d) =>
+    ["active", "in_progress", "awaiting_confirmation", "ready_for_release"].includes(d.status),
+  ).length;
   const displayStats = stats.map((stat) =>
     stat.label === "Active deals" ? { ...stat, value: String(activeDealsCount) } : stat,
   );
@@ -25,7 +29,7 @@ export default function OverviewPage() {
         <div>
           <p className="text-sm font-medium text-accent">Overview</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Welcome back, John
+            Welcome back, {profile.name.split(/\s+/)[0]}
           </h1>
           <p className="mt-2 text-sm text-muted sm:text-base">
             Here’s what’s happening with your escrow activity today.
