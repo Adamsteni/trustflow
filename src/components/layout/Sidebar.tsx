@@ -8,10 +8,12 @@ import {
   PlusCircle,
   Settings,
   Briefcase,
+  LogOut,
   X,
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import { useProfile } from "@/lib/profile";
+import { signOut } from "@/lib/auth";
 import { TrustFlowMark } from "@/components/brand/TrustFlowMark";
 
 const navItems = [
@@ -138,6 +140,19 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: SidebarProps) 
               )}
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={signOut}
+            title={collapsed ? "Sign out" : undefined}
+            className={cn(
+              "mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-foreground",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
+          >
+            <LogOut size={18} className="shrink-0" />
+            <span className={cn(collapsed && "lg:hidden")}>Sign out</span>
+          </button>
         </div>
       </aside>
     </>

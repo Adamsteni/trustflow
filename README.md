@@ -1,11 +1,12 @@
 # TrustFlow
 
-TrustFlow is a polished, dark-mode escrow and payment management dashboard built as a front-end demonstration. It simulates deal creation, deal tracking, milestone progress, transaction review, notifications, and global search using mock/local data only.
+TrustFlow is a polished, dark-mode escrow and payment management dashboard built as a front-end demonstration. It simulates sign-in/sign-up, deal creation, deal tracking, milestone progress, transaction review, notifications, and global search using mock/local data only.
 
-> **Important:** TrustFlow is a simulated escrow application. It does **not** process real payments, connect to payment gateways, authenticate users, or call external APIs. All deals, transactions, notifications, and milestone actions are demonstration data stored locally in the browser.
+> **Important:** TrustFlow is a simulated escrow application. It does **not** process real payments, connect to payment gateways, provide real authentication, or call external APIs. Accounts, sessions, deals, transactions, notifications, and milestone actions are demonstration data stored locally in the browser.
 
 ## Key Features
 
+- **Mock sign-in and sign-up** with a client-side session, demo account shortcut, validation, and sign-out.
 - **Dark fintech dashboard shell** with collapsible desktop sidebar and responsive mobile drawer.
 - **Overview dashboard** with stat cards, recent transactions, recent deals, deal progress, and quick actions.
 - **Create Deal** multi-step form with inline validation, review step, unique deal IDs, and simulated confirmation.
@@ -39,6 +40,8 @@ No backend, database, authentication provider, payment gateway, or external API 
 
 Screenshots can be added here after running the app locally:
 
+- **Sign in:** `http://localhost:3000/sign-in`
+- **Sign up:** `http://localhost:3000/sign-up`
 - **Dashboard overview:** `http://localhost:3000/`
 - **My Deals:** `http://localhost:3000/deals`
 - **Create Deal:** `http://localhost:3000/deals/create`
@@ -62,15 +65,22 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). You will be redirected to the sign-in page. Use the **Use the demo account** shortcut, or enter:
+
+```text
+Email:    john@trustflow.app
+Password: demo1234
+```
+
+You can also create a new mock account at `/sign-up`. Sign out from the bottom of the sidebar.
 
 Available scripts:
 
 ```bash
-npm run dev     # start development server
-npm run lint    # run ESLint
-npm run build   # create production build
-npm start       # run production build locally
+npm run dev      # start development server
+npm run lint     # run ESLint
+npm run build    # create static export in out/
+npx serve out    # preview the static export locally
 npx tsc --noEmit # TypeScript type-check only
 ```
 
@@ -92,9 +102,12 @@ src/
         tracking/page.tsx        # Milestones + deal tracking
       transactions/page.tsx      # transaction history
       settings/page.tsx          # local demo settings
+    sign-in/page.tsx             # mock sign-in
+    sign-up/page.tsx             # mock sign-up
     globals.css                  # dark theme tokens/base styles
     layout.tsx                   # root metadata/fonts
   components/
+    auth/                        # auth shell/form + dashboard route guard
     dashboard/                   # stat cards, recent deals/transactions, quick actions
     deals/                       # deal details, edit modal, timeline
     layout/                      # sidebar, topbar, dashboard shell
@@ -113,6 +126,8 @@ src/
 
 ## Data & Persistence
 
+- Mock accounts are stored in `localStorage` (`trustflow-auth-accounts-v1`) with a non-cryptographic demo password hash. This is **not** secure authentication.
+- The active demo session is stored in `localStorage` (`trustflow-auth-session-v1`) and gates dashboard routes client-side.
 - Deals, milestones, deal edits, and cancellations are stored in React state and persisted to `localStorage` (`trustflow-deals-v1`).
 - Notifications and their read/unread status are persisted to `localStorage` (`trustflow-notifications-v1`).
 - Settings are persisted to `localStorage` (`trustflow-settings-v1`).
