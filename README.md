@@ -119,14 +119,19 @@ src/
 - Transactions are seeded mock data from `src/lib/transaction-data.ts`.
 - LocalStorage reads/writes are guarded and hydrated client-side to avoid SSR/Next.js hydration issues.
 
-## Deployment (Vercel)
+## Deployment (GitHub Pages)
 
-This project is a standard Next.js App Router application and can be deployed to Vercel without environment variables:
+This project is configured as a fully static Next.js export for GitHub Pages:
 
-1. Push the repository to GitHub (only after approval).
-2. In Vercel, choose **Add New → Project** and import the GitHub repo.
-3. Framework preset: **Next.js**; build command `npm run build`; output defaults are fine.
-4. Deploy. No environment variables are required.
+1. Push to `master` (or run the **Deploy to GitHub Pages** workflow manually).
+2. The workflow in `.github/workflows/deploy-pages.yml` runs `npm ci`, builds with `GITHUB_PAGES=true`, and publishes the `out/` folder.
+3. In GitHub repo **Settings → Pages**, set **Source** to **GitHub Actions** (if not already configured).
+4. The site will be available at `https://Adamsteni.github.io/trustflow/` (project pages path is derived from the repo name during CI).
+
+Notes:
+- `next.config.ts` uses `output: "export"`, `trailingSlash: true`, and a CI-only `basePath`/`assetPrefix` so links/assets work under `/trustflow/`.
+- `cacheComponents` and `partialPrefetching` are disabled because they are not supported with static exports.
+- No environment variables or secrets are required.
 
 Verify locally before deploying:
 
@@ -135,8 +140,9 @@ npm install
 npm run lint
 npx tsc --noEmit
 npm run build
-npm start
 ```
+
+> When using `output: "export"`, use a static file server for `out/` (for example `npx serve out`) instead of `npm start`.
 
 ## Future Improvements
 
